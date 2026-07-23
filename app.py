@@ -23,11 +23,14 @@ from pathlib import Path
 
 import streamlit as st
 import google.generativeai as genai
+from dotenv import load_dotenv
 
 from scoring import score_band, build_aure_object
 
+load_dotenv()
+
 ITEMS_DIR = Path(__file__).parent / "items"
-GEMINI_MODEL = "g0emini-2.-flash"
+GEMINI_MODEL = "gemini-flash-lite-latest"
 
 st.set_page_config(page_title="GenExcel — Meet Gene", page_icon="🧬", layout="centered")
 
@@ -53,8 +56,210 @@ def gemini_say(model, system_note: str, fallback: str) -> str:
             f"{system_note}"
         )
         return resp.text.strip()
-    except Exception:
+    except Exception as e:
+        print(f"[gemini_say] Gemini call failed, using fallback: {type(e).__name__}: {e}")
         return fallback
+
+
+# ---------- Results cards ----------
+DOMAIN_META = {
+    "personality": {"icon": "🧑‍🎨", "label": "Personality"},
+    "emotional_intelligence": {"icon": "❤️", "label": "Emotional Intelligence"},
+    "learning_style": {"icon": "🧠", "label": "Learning Style"},
+    "executive_function": {"icon": "🎯", "label": "Executive Function"},
+}
+
+# One accent per band, ordered Strong -> Developing -> Emerging. Greens/ambers/violet
+# (never red/orange-as-alarm) so "Emerging" always reads as a growth phase, not a deficit.
+BAND_STYLE = {
+    "strong": {"color": "#15803d", "rgb": "21,128,61", "icon": "✓"},
+    "developing": {"color": "#b45309", "rgb": "180,83,9", "icon": "↗"},
+    "emerging": {"color": "#6d28d9", "rgb": "109,40,217", "icon": "✦"},
+}
+BAND_ORDER = ["strong", "developing", "emerging"]
+
+BAND_HIGHLIGHT_VERBS = {
+    "strong": "Shines brightest in",
+    "developing": "Is steadily growing in",
+    "emerging": "Is just beginning to explore",
+}
+
+
+def subscale_highlight(domain_data: dict) -> str:
+    """Deterministically summarize a domain's top 1-2 subscales in plain language.
+    No Gemini call — this must stay reliable even without an API key."""
+    subscales = domain_data.get("subscales", {})
+    if not subscales:
+        return "Not enough answers yet to highlight a strength here."
+    ranked = sorted(subscales.items(), key=lambda kv: kv[1]["score"], reverse=True)
+    top_names = " & ".join(name.replace("_", " ").title() for name, _ in ranked[:2])
+    verb = BAND_HIGHLIGHT_VERBS.get(ranked[0][1]["band"], "Notable in")
+    return f"{verb} {top_names}."
+
+
+def render_snapshot_strip(domain_cards: list) -> None:
+    """A quick 'at a glance' row of band counts above the detailed cards."""
+    counts = {b: 0 for b in BAND_ORDER}
+    for _, domain_data in domain_cards:
+        counts[domain_data["band"]] = counts.get(domain_data["band"], 0) + 1
+    chips = "".join(
+        f"""<span style="display:inline-flex; align-items:center; gap:6px;
+                          background:rgba({BAND_STYLE[b]['rgb']},0.15);
+                          color:{BAND_STYLE[b]['color']}; font-weight:600;
+                          padding:5px 14px; border-radius:999px; font-size:0.85rem;
+                          margin:0 6px 6px 0;">
+                {BAND_STYLE[b]['icon']} {count} {b.title()}
+            </span>"""
+        for b in BAND_ORDER if (count := counts[b]) > 0
+    )
+    st.markdown(f'<div style="margin-bottom:0.75rem;">{chips}</div>', unsafe_allow_html=True)
+
+
+def render_domain_card(domain_key: str, domain_data: dict) -> None:
+    meta = DOMAIN_META.get(domain_key, {"icon": "⭐", "label": domain_key.replace("_", " ").title()})
+    style = BAND_STYLE.get(domain_data["band"], {"color": "#64748b", "rgb": "100,116,139", "icon": "•"})
+    score = domain_data["composite"]
+    with st.container(border=True):
+        st.markdown(
+            f"""
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="font-size:1.1rem; font-weight:600;">{meta['icon']} &nbsp;{meta['label']}</div>
+                <span style="display:inline-flex; align-items:center; gap:5px; background:{style['color']};
+                             color:white; padding:3px 12px; border-radius:999px; font-size:0.8rem; font-weight:600;">
+                    {style['icon']} {domain_data['band'].title()}
+                </span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:6px; margin-top:0.9rem;">
+                <span style="font-size:2.1rem; font-weight:700; line-height:1;">{score}</span>
+                <span style="font-size:1rem; opacity:0.6;">/ 100</span>
+            </div>
+            <div style="margin-top:0.5rem; height:10px; border-radius:999px;
+                        background:rgba({style['rgb']},0.15); overflow:hidden;">
+                <div style="width:{score}%; height:100%; border-radius:999px; background:{style['color']};"></div>
+            </div>
+            <div style="margin-top:0.75rem; padding:0.5rem 0.75rem; border-radius:8px; font-size:0.9rem;
+                        background:rgba({style['rgb']},0.10); border-left:3px solid {style['color']};">
+                {subscale_highlight(domain_data)}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+# ---------- Results chat ----------
+DISTRESS_KEYWORDS = [
+    "kill myself", "suicide", "want to die", "end my life", "hurt myself",
+    "self harm", "self-harm", "cutting myself", "no reason to live",
+    "nobody would care if i", "don't want to be here",
+]
+
+
+def contains_distress_signal(text: str) -> bool:
+    lowered = text.lower()
+    return any(kw in lowered for kw in DISTRESS_KEYWORDS)
+
+
+def build_results_chat_prompt(class_grade: int, aure: dict, history: list, user_message: str) -> str:
+    aure_json = json.dumps(aure, indent=2)
+    history_block = ""
+    if history:
+        lines = [f"{'Assistant' if role == 'assistant' else 'Student'}: {text}" for role, text in history]
+        history_block = "\nConversation so far:\n" + "\n".join(lines) + "\n"
+    return f"""You are an assistant chatting with a Class {class_grade} student about their
+self-discovery quiz results.
+
+Their quiz results: {aure_json}
+
+Talk to the student naturally and warmly. Use their results as general context
+for the conversation, but don't just quote scores back at them — analyze,
+summarize, and connect ideas in your own words like a supportive coach would.
+
+Keywords: warm, encouraging, natural language, strengths-first, "Emerging" =
+growth not weakness, no diagnosis or clinical labels, no comparisons to other
+students, short (2-4 sentences), age-appropriate, stay on-topic.
+{history_block}
+Student's message: {user_message}"""
+
+
+def local_results_answer(aure: dict, user_message: str) -> str:
+    """Rule-based answer used whenever Gemini isn't available. Assesses the
+    question by keyword and answers directly from the student's AURE data, so
+    the chat still gives a real, grounded answer instead of a canned apology."""
+    domains = {k: v for k, v in aure.get("domains", {}).items() if v}
+    if not domains:
+        return "I don't have enough answers yet to talk about your results — try finishing the quiz first!"
+
+    def label(key):
+        return DOMAIN_META.get(key, {"label": key.replace("_", " ").title()})["label"]
+
+    strong = [k for k, v in domains.items() if v["band"] == "strong"]
+    developing = [k for k, v in domains.items() if v["band"] == "developing"]
+    emerging = [k for k, v in domains.items() if v["band"] == "emerging"]
+    lowered = user_message.lower()
+
+    if any(w in lowered for w in ["strength", "good at", "best", "great at"]):
+        if strong:
+            return (f"Looking at your results, {' and '.join(label(k) for k in strong)} really "
+                     "stand out as clear strengths for you right now — nice work!")
+        top_key = max(domains, key=lambda k: domains[k]["composite"])
+        return (f"Nothing's in 'Strong' yet, but {label(top_key)} is where you're doing best right "
+                f"now: {subscale_highlight(domains[top_key]).lower()}")
+
+    if any(w in lowered for w in ["weak", "bad at", "struggle", "worst", "not good at"]):
+        if emerging:
+            return (f"Nothing in your results is a weakness — {' and '.join(label(k) for k in emerging)} "
+                     "just showed up as a growth opportunity, meaning it's an area you're only "
+                     "just starting to build. That's normal and totally fine!")
+        return "Nothing here reads as bad — your results are all strengths or things you're still growing into."
+
+    if any(w in lowered for w in ["improve", "grow", "practice", "work on", "better at"]):
+        focus = emerging or developing
+        if focus:
+            names = " and ".join(label(k) for k in focus)
+            phrase = "a great place" if len(focus) == 1 else "great places"
+            return f"{names} {'is' if len(focus) == 1 else 'are'} {phrase} to practice next — a little regular effort there tends to pay off."
+        return "You're doing solidly across every area right now — keep doing what's working!"
+
+    if "emerging" in lowered:
+        return ("'Emerging' means a growth opportunity — a skill you're just starting to build, not "
+                "something wrong with you. Everyone has a few areas like this!")
+    if "developing" in lowered:
+        return "'Developing' means you've got a solid base and are still growing stronger in that area."
+    if "strong" in lowered:
+        return "'Strong' means it's a clear strength for you right now — something you're already good at."
+
+    if any(w in lowered for w in ["overall", "summary", "how did i do", "results mean", "tell me about"]):
+        parts = []
+        if strong:
+            parts.append(f"strong in {', '.join(label(k) for k in strong)}")
+        if developing:
+            parts.append(f"developing nicely in {', '.join(label(k) for k in developing)}")
+        if emerging:
+            parts.append(f"just starting to grow in {', '.join(label(k) for k in emerging)}")
+        return "Overall, you're " + "; ".join(parts) + " — every part of this shows potential, not limits!"
+
+    return ("I can chat about what's shown in your results above — try asking things like "
+            "\"what's one of my strengths?\" or \"what does Emerging mean?\"")
+
+
+def results_chat_reply(model, class_grade: int, aure: dict, history: list, user_message: str) -> str:
+    if contains_distress_signal(user_message):
+        return ("It sounds like something's really bothering you. I'm not the right one "
+                "to help with that — please talk to a parent, teacher, or another adult "
+                "you trust right away. They care about you and want to help.")
+
+    if model is not None:
+        prompt = build_results_chat_prompt(class_grade, aure, history, user_message)
+        try:
+            resp = model.generate_content(prompt)
+            return resp.text.strip()
+        except Exception as e:
+            print(f"[results_chat_reply] Gemini call failed, falling back to local analysis: "
+                  f"{type(e).__name__}: {e}")
+    else:
+        print("[results_chat_reply] No Gemini model configured (missing API key), using local analysis.")
+
+    return local_results_answer(aure, user_message)
 
 
 # ---------- Band selection ----------
@@ -82,6 +287,7 @@ def init_state():
     st.session_state.setdefault("item_index", 0)
     st.session_state.setdefault("student_id", str(uuid.uuid4()))
     st.session_state.setdefault("chat_log", [])
+    st.session_state.setdefault("results_chat_log", [])
 
 
 init_state()
@@ -201,19 +407,28 @@ elif st.session_state.stage == "results":
         st.warning("This attempt looks low-confidence (too many identical answers or incomplete). "
                    "Consider a gentle re-take rather than surfacing the profile.")
     else:
-        for domain_key, domain_data in aure["domains"].items():
-            if not domain_data:
-                continue
-            st.subheader(domain_key.replace("_", " ").title())
-            st.write(f"Overall: **{domain_data['band'].title()}** ({domain_data['composite']}/100)")
-            for sub, d in domain_data.get("subscales", {}).items():
-                st.write(f"- {sub.replace('_', ' ').title()}: {d['band'].title()} ({d['score']})")
-            if "dominant_intelligences" in domain_data:
-                st.write("Top intelligences: " + ", ".join(
-                    s.replace("_", " ").title() for s in domain_data["dominant_intelligences"]))
+        domain_cards = [(k, v) for k, v in aure["domains"].items() if v]
+        render_snapshot_strip(domain_cards)
+        for domain_key, domain_data in domain_cards:
+            render_domain_card(domain_key, domain_data)
 
     with st.expander("Raw AURE JSON (for AI personalisation engine)"):
         st.json(aure)
+
+    if not result["flags"]["low_confidence"]:
+        st.divider()
+        st.subheader("Ask about your results")
+
+        for role, text in st.session_state.results_chat_log:
+            st.chat_message(role).write(text)
+
+        user_question = st.chat_input("Ask a question about your results...")
+        if user_question:
+            history = list(st.session_state.results_chat_log)
+            st.session_state.results_chat_log.append(("user", user_question))
+            reply = results_chat_reply(model, st.session_state.class_grade, aure, history, user_question)
+            st.session_state.results_chat_log.append(("assistant", reply))
+            st.rerun()
 
     if st.button("Restart"):
         for k in list(st.session_state.keys()):
