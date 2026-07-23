@@ -1,0 +1,46 @@
+{
+  "band": "secondary",
+  "classes": [9, 10, 11, 12],
+  "scale_default": "likert5",
+  "scale_options": {
+    "likert5": ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"]
+  },
+  "items": [
+    {"id": "S-PE-01", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I set goals for myself and follow through on them consistently.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-PE-02", "domain": "PE", "subscale": "extraversion", "construct": "Extraversion", "modeledOn": "BFQ-C", "prompt": "I am energised by social interaction and meeting new people.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-PE-03", "domain": "PE", "subscale": "openness", "construct": "Openness", "modeledOn": "BFQ-C", "prompt": "I actively seek out new ideas, perspectives, and experiences.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-PE-04", "domain": "PE", "subscale": "agreeableness", "construct": "Agreeableness", "modeledOn": "BFQ-C", "prompt": "I consider other people's needs when making decisions.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-PE-05", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "I remain composed under pressure.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-PE-06", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I tend to put off important tasks.", "scale": "likert5", "reverseScored": true, "parentProxy": false},
+    {"id": "S-PE-07", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "I often feel anxious or overwhelmed by my responsibilities.", "scale": "likert5", "reverseScored": true, "parentProxy": false},
+    {"id": "S-PE-08", "domain": "PE", "subscale": "judging_perceiving", "construct": "Judging vs Perceiving", "modeledOn": "MMTIC (J/P)", "prompt": "Which is more true of you?", "scale": "forced_choice", "reverseScored": false, "parentProxy": false, "options": {"a": "I prefer planning ahead and keeping things organised.", "b": "I prefer keeping my options open and being spontaneous."}},
+
+    {"id": "S-EQ-01", "domain": "EQ", "subscale": "emotion_recognition", "construct": "Emotion recognition / self-awareness", "modeledOn": "TEIQue-CF", "prompt": "I am aware of my emotions and what triggers them.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-02", "domain": "EQ", "subscale": "emotion_regulation", "construct": "Emotion regulation", "modeledOn": "SIER-C", "prompt": "I can regulate my emotions even in stressful situations.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-03", "domain": "EQ", "subscale": "empathy", "construct": "Empathy / social awareness", "modeledOn": "TEIQue-CF", "prompt": "I can accurately read other people's emotional states.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-04", "domain": "EQ", "subscale": "resilience", "construct": "Resilience / attitude to failure", "modeledOn": "SIER-C", "prompt": "Setbacks motivate me rather than discourage me.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-05", "domain": "EQ", "subscale": "perseverance", "construct": "Perseverance / grit", "modeledOn": "SIER-C", "prompt": "I persist with long-term goals despite obstacles and boredom.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-06", "domain": "EQ", "subscale": "self_control", "construct": "Self-control", "modeledOn": "TEIQue-CF", "prompt": "I let my emotions dictate my decisions.", "scale": "likert5", "reverseScored": true, "parentProxy": false},
+    {"id": "S-EQ-07", "domain": "EQ", "subscale": "resilience", "construct": "Resilience", "modeledOn": "SIER-C", "prompt": "I recover from failures and disappointments fairly quickly.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EQ-08", "domain": "EQ", "subscale": "empathy", "construct": "Empathy", "modeledOn": "TEIQue-CF", "prompt": "I find it hard to understand why people react the way they do.", "scale": "likert5", "reverseScored": true, "parentProxy": false},
+
+    {"id": "S-LS-01", "domain": "LS", "subscale": "linguistic", "construct": "Linguistic", "modeledOn": "MIDAS", "prompt": "I communicate and learn most effectively through language (reading, writing, discussion).", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-02", "domain": "LS", "subscale": "logical_mathematical", "construct": "Logical-Mathematical", "modeledOn": "MIDAS", "prompt": "I excel at logical analysis, abstract reasoning, and quantitative problems.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-03", "domain": "LS", "subscale": "spatial", "construct": "Spatial", "modeledOn": "MIDAS", "prompt": "I think and learn best through visual and spatial representations.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-04", "domain": "LS", "subscale": "musical", "construct": "Musical", "modeledOn": "MIDAS", "prompt": "I have a strong sense of rhythm, melody, and sound.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-05", "domain": "LS", "subscale": "bodily_kinesthetic", "construct": "Bodily-Kinesthetic", "modeledOn": "MIDAS", "prompt": "I learn best through physical, hands-on, or kinaesthetic activity.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-06", "domain": "LS", "subscale": "naturalist", "construct": "Naturalist", "modeledOn": "MIDAS", "prompt": "I am drawn to nature, ecology, and understanding living systems.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-07", "domain": "LS", "subscale": "interpersonal", "construct": "Interpersonal", "modeledOn": "MIDAS", "prompt": "I understand and work well with other people.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-08", "domain": "LS", "subscale": "intrapersonal", "construct": "Intrapersonal", "modeledOn": "MIDAS", "prompt": "I have deep insight into my own motivations and emotions.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-LS-09", "domain": "LS", "subscale": "intra_interpersonal", "construct": "Intra- vs Interpersonal preference", "modeledOn": "MMTIC (E/I)", "prompt": "Which is more true of you?", "scale": "forced_choice", "reverseScored": false, "parentProxy": false, "options": {"a": "I learn best by thinking things through on my own.", "b": "I learn best by discussing and working with others."}},
+
+    {"id": "S-EF-01", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I can sustain attention on demanding work for long periods.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-02", "domain": "EF", "subscale": "working_memory", "construct": "Working memory", "modeledOn": "BRIEF-2", "prompt": "I can hold and manipulate complex information in my mind.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-03", "domain": "EF", "subscale": "planning", "construct": "Planning / organisation", "modeledOn": "BRIEF-2", "prompt": "I plan, prioritise, and organise my work effectively.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-04", "domain": "EF", "subscale": "cognitive_flexibility", "construct": "Cognitive flexibility", "modeledOn": "BRIEF-2", "prompt": "I adapt my approach easily when circumstances change.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-05", "domain": "EF", "subscale": "inhibition", "construct": "Inhibition", "modeledOn": "BRIEF-2", "prompt": "I control impulses and think through consequences before acting.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-06", "domain": "EF", "subscale": "divergent_thinking", "construct": "Divergent thinking / fluency", "modeledOn": "TTCT", "prompt": "I generate many original ideas and enjoy creative problem-solving.", "scale": "likert5", "reverseScored": false, "parentProxy": false},
+    {"id": "S-EF-07", "domain": "EF", "subscale": "planning", "construct": "Planning / organisation", "modeledOn": "BRIEF-2", "prompt": "I procrastinate and struggle to manage my time.", "scale": "likert5", "reverseScored": true, "parentProxy": false},
+    {"id": "S-EF-08", "domain": "EF", "subscale": "cognitive_flexibility", "construct": "Cognitive flexibility / originality", "modeledOn": "TTCT", "prompt": "When my first approach fails, I can quickly think of alternatives.", "scale": "likert5", "reverseScored": false, "parentProxy": false}
+  ]
+}

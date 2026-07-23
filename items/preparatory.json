@@ -1,0 +1,37 @@
+{
+  "band": "preparatory",
+  "classes": [3, 4, 5],
+  "scale_default": "yesno3",
+  "scale_options": {"yesno3": ["No", "Sometimes", "Yes"]},
+  "items": [
+    {"id": "P-PE-01", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I finish my homework before I play.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-PE-02", "domain": "PE", "subscale": "extraversion", "construct": "Extraversion", "modeledOn": "BFQ-C", "prompt": "I enjoy talking in front of the class.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-PE-03", "domain": "PE", "subscale": "openness", "construct": "Openness", "modeledOn": "BFQ-C", "prompt": "I like learning about how things work.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-PE-04", "domain": "PE", "subscale": "agreeableness", "construct": "Agreeableness", "modeledOn": "BFQ-C", "prompt": "I am kind to classmates who are left out.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-PE-05", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "I worry a lot about small things.", "scale": "yesno3", "reverseScored": true, "parentProxy": false},
+    {"id": "P-PE-06", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I keep my schoolbag and desk tidy.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-PE-07", "domain": "PE", "subscale": "extraversion", "construct": "Extraversion", "modeledOn": "MMTIC (E/I)", "prompt": "I would rather play alone than in a big group.", "scale": "yesno3", "reverseScored": true, "parentProxy": false},
+
+    {"id": "P-EQ-01", "domain": "EQ", "subscale": "emotion_recognition", "construct": "Emotion recognition", "modeledOn": "TEIQue-CF", "prompt": "I can name what I am feeling (happy, scared, angry).", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EQ-02", "domain": "EQ", "subscale": "emotion_regulation", "construct": "Emotion regulation", "modeledOn": "SIER-C", "prompt": "When I feel angry, I take a deep breath before I act.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EQ-03", "domain": "EQ", "subscale": "empathy", "construct": "Empathy", "modeledOn": "TEIQue-CF", "prompt": "I notice when a classmate is feeling left out.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EQ-04", "domain": "EQ", "subscale": "perseverance", "construct": "Perseverance", "modeledOn": "SIER-C", "prompt": "When I make a mistake, I try to fix it instead of giving up.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EQ-05", "domain": "EQ", "subscale": "resilience", "construct": "Resilience", "modeledOn": "SIER-C", "prompt": "A bad grade ruins my whole day.", "scale": "yesno3", "reverseScored": true, "parentProxy": false},
+    {"id": "P-EQ-06", "domain": "EQ", "subscale": "self_control", "construct": "Self-control", "modeledOn": "TEIQue-CF", "prompt": "I can wait patiently for something I want.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+
+    {"id": "P-LS-01", "domain": "LS", "subscale": "linguistic", "construct": "Linguistic", "modeledOn": "MIDAS", "prompt": "I remember things better when I read or write them.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-02", "domain": "LS", "subscale": "logical_mathematical", "construct": "Logical-Mathematical", "modeledOn": "MIDAS", "prompt": "I enjoy solving puzzles and number problems.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-03", "domain": "LS", "subscale": "spatial", "construct": "Spatial", "modeledOn": "MIDAS", "prompt": "I understand things better with pictures and diagrams.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-04", "domain": "LS", "subscale": "musical", "construct": "Musical", "modeledOn": "MIDAS", "prompt": "I learn well when there is rhythm, song, or music.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-05", "domain": "LS", "subscale": "bodily_kinesthetic", "construct": "Bodily-Kinesthetic", "modeledOn": "MIDAS", "prompt": "I learn best by doing things with my hands.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-06", "domain": "LS", "subscale": "interpersonal", "construct": "Interpersonal", "modeledOn": "MIDAS", "prompt": "I enjoy group projects more than working alone.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-LS-07", "domain": "LS", "subscale": "intrapersonal", "construct": "Intrapersonal", "modeledOn": "MIDAS", "prompt": "I like to think quietly about my own ideas.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+
+    {"id": "P-EF-01", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I can focus on my work even when there is noise.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EF-02", "domain": "EF", "subscale": "working_memory", "construct": "Working memory", "modeledOn": "BRIEF-2", "prompt": "I remember instructions with two or three steps.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EF-03", "domain": "EF", "subscale": "planning", "construct": "Planning", "modeledOn": "BRIEF-2", "prompt": "I plan what to do before I start a task.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EF-04", "domain": "EF", "subscale": "cognitive_flexibility", "construct": "Cognitive flexibility", "modeledOn": "BRIEF-2", "prompt": "I find it easy to switch to a new activity when asked.", "scale": "yesno3", "reverseScored": false, "parentProxy": false},
+    {"id": "P-EF-05", "domain": "EF", "subscale": "planning", "construct": "Planning/organisation", "modeledOn": "BRIEF-2", "prompt": "I often start things but don't finish them.", "scale": "yesno3", "reverseScored": true, "parentProxy": false},
+    {"id": "P-EF-06", "domain": "EF", "subscale": "divergent_thinking", "construct": "Divergent thinking", "modeledOn": "TTCT", "prompt": "I like coming up with new and unusual ideas.", "scale": "yesno3", "reverseScored": false, "parentProxy": false}
+  ]
+}

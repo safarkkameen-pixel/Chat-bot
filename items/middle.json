@@ -1,0 +1,41 @@
+{
+  "band": "middle",
+  "classes": [6, 7, 8],
+  "scale_default": "freq4",
+  "scale_options": {"freq4": ["Never", "Sometimes", "Often", "Always"]},
+  "items": [
+    {"id": "M-PE-01", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I plan my study time and stick to the plan.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-PE-02", "domain": "PE", "subscale": "extraversion", "construct": "Extraversion", "modeledOn": "MMTIC (E/I)", "prompt": "I enjoy being the centre of attention in a group.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-PE-03", "domain": "PE", "subscale": "openness", "construct": "Openness", "modeledOn": "BFQ-C", "prompt": "I enjoy exploring ideas and subjects that are new to me.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-PE-04", "domain": "PE", "subscale": "agreeableness", "construct": "Agreeableness", "modeledOn": "BFQ-C", "prompt": "I cooperate well even with people I disagree with.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-PE-05", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "I stay calm when things don't go as planned.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-PE-06", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I leave assignments until the last minute.", "scale": "freq4", "reverseScored": true, "parentProxy": false},
+    {"id": "M-PE-07", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "I get nervous before tests even when I'm prepared.", "scale": "freq4", "reverseScored": true, "parentProxy": false},
+    {"id": "M-PE-08", "domain": "PE", "subscale": "openness", "construct": "Openness", "modeledOn": "MMTIC (S/N)", "prompt": "I prefer following clear instructions over figuring things out myself.", "scale": "freq4", "reverseScored": true, "parentProxy": false},
+
+    {"id": "M-EQ-01", "domain": "EQ", "subscale": "emotion_recognition", "construct": "Emotion recognition", "modeledOn": "TEIQue-CF", "prompt": "I can recognise my emotions as they happen.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EQ-02", "domain": "EQ", "subscale": "emotion_regulation", "construct": "Emotion regulation", "modeledOn": "SIER-C", "prompt": "When I'm stressed, I have ways to calm myself down.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EQ-03", "domain": "EQ", "subscale": "empathy", "construct": "Empathy / social awareness", "modeledOn": "TEIQue-CF", "prompt": "I can sense how others are feeling from their tone or face.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EQ-04", "domain": "EQ", "subscale": "resilience", "construct": "Resilience / growth mindset", "modeledOn": "SIER-C", "prompt": "When I fail at something, I see it as a chance to improve.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EQ-05", "domain": "EQ", "subscale": "perseverance", "construct": "Perseverance", "modeledOn": "SIER-C", "prompt": "I keep working toward a goal even when it gets boring or hard.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EQ-06", "domain": "EQ", "subscale": "self_control", "construct": "Self-control", "modeledOn": "TEIQue-CF", "prompt": "My mood controls how I treat people around me.", "scale": "freq4", "reverseScored": true, "parentProxy": false},
+    {"id": "M-EQ-07", "domain": "EQ", "subscale": "resilience", "construct": "Resilience", "modeledOn": "SIER-C", "prompt": "I bounce back quickly after a disappointment.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+
+    {"id": "M-LS-01", "domain": "LS", "subscale": "linguistic", "construct": "Linguistic", "modeledOn": "MIDAS", "prompt": "I express my ideas best through writing or speaking.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-02", "domain": "LS", "subscale": "logical_mathematical", "construct": "Logical-Mathematical", "modeledOn": "MIDAS", "prompt": "I enjoy logical reasoning, patterns, and problem-solving.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-03", "domain": "LS", "subscale": "spatial", "construct": "Spatial", "modeledOn": "MIDAS", "prompt": "I think in images and remember things visually.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-04", "domain": "LS", "subscale": "musical", "construct": "Musical", "modeledOn": "MIDAS", "prompt": "Music helps me concentrate or remember.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-05", "domain": "LS", "subscale": "bodily_kinesthetic", "construct": "Bodily-Kinesthetic", "modeledOn": "MIDAS", "prompt": "I learn best when I can move, build, or do hands-on work.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-06", "domain": "LS", "subscale": "naturalist", "construct": "Naturalist", "modeledOn": "MIDAS", "prompt": "I understand nature, the environment, and living things easily.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-07", "domain": "LS", "subscale": "interpersonal", "construct": "Interpersonal", "modeledOn": "MIDAS", "prompt": "I work better in a team than on my own.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-LS-08", "domain": "LS", "subscale": "intrapersonal", "construct": "Intrapersonal", "modeledOn": "MIDAS", "prompt": "I know my own strengths, weaknesses, and feelings well.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+
+    {"id": "M-EF-01", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I can stay focused on a task without checking my phone.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-02", "domain": "EF", "subscale": "working_memory", "construct": "Working memory", "modeledOn": "BRIEF-2", "prompt": "I can hold several steps of a problem in my head at once.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-03", "domain": "EF", "subscale": "planning", "construct": "Planning / organisation", "modeledOn": "BRIEF-2", "prompt": "I break big tasks into smaller steps and schedule them.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-04", "domain": "EF", "subscale": "cognitive_flexibility", "construct": "Cognitive flexibility", "modeledOn": "BRIEF-2", "prompt": "I adapt easily when plans or rules change.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-05", "domain": "EF", "subscale": "inhibition", "construct": "Inhibition", "modeledOn": "BRIEF-2", "prompt": "I think before I act or speak.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-06", "domain": "EF", "subscale": "divergent_thinking", "construct": "Divergent thinking", "modeledOn": "TTCT", "prompt": "I enjoy finding original solutions others haven't thought of.", "scale": "freq4", "reverseScored": false, "parentProxy": false},
+    {"id": "M-EF-07", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I lose track of what I'm doing partway through.", "scale": "freq4", "reverseScored": true, "parentProxy": false}
+  ]
+}

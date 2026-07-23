@@ -1,0 +1,34 @@
+{
+  "band": "foundational",
+  "classes": [1, 2],
+  "scale_default": "emoji3",
+  "scale_options": {"emoji3": ["Not like me \ud83d\ude1f", "Sometimes \ud83d\ude10", "Just like me \ud83d\ude0a"]},
+  "items": [
+    {"id": "F-PE-01", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I put my toys and books back where they belong.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-PE-02", "domain": "PE", "subscale": "extraversion", "construct": "Extraversion", "modeledOn": "BFQ-C", "prompt": "I like meeting new friends.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-PE-03", "domain": "PE", "subscale": "openness", "construct": "Openness", "modeledOn": "BFQ-C", "prompt": "I like trying new games even if they look hard.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-PE-04", "domain": "PE", "subscale": "agreeableness", "construct": "Agreeableness", "modeledOn": "BFQ-C", "prompt": "I share my things with other children.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-PE-05", "domain": "PE", "subscale": "emotional_stability", "construct": "Emotional Stability", "modeledOn": "BFQ-C", "prompt": "When something is hard, I get upset quickly.", "scale": "emoji3", "reverseScored": true, "parentProxy": false},
+    {"id": "F-PE-06", "domain": "PE", "subscale": "conscientiousness", "construct": "Conscientiousness", "modeledOn": "BFQ-C", "prompt": "I forget to finish what I start.", "scale": "emoji3", "reverseScored": true, "parentProxy": false},
+
+    {"id": "F-EQ-01", "domain": "EQ", "subscale": "emotion_recognition", "construct": "Emotion recognition", "modeledOn": "TEIQue-CF", "prompt": "I can tell when my friend is sad.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EQ-02", "domain": "EQ", "subscale": "emotion_regulation", "construct": "Emotion regulation", "modeledOn": "SIER-C", "prompt": "When I am angry, I can calm myself down.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EQ-03", "domain": "EQ", "subscale": "empathy", "construct": "Empathy", "modeledOn": "SDQ (prosocial)", "prompt": "I help a friend who is crying.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EQ-04", "domain": "EQ", "subscale": "resilience", "construct": "Resilience", "modeledOn": "SIER-C", "prompt": "If I lose a game, I try again.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EQ-05", "domain": "EQ", "subscale": "perseverance", "construct": "Perseverance", "modeledOn": "SIER-C", "prompt": "I give up when something is too hard.", "scale": "emoji3", "reverseScored": true, "parentProxy": false},
+
+    {"id": "F-LS-01", "domain": "LS", "subscale": "linguistic", "construct": "Linguistic", "modeledOn": "MIDAS", "prompt": "I love listening to stories.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-LS-02", "domain": "LS", "subscale": "logical_mathematical", "construct": "Logical-Mathematical", "modeledOn": "MIDAS", "prompt": "I like counting and number games.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-LS-03", "domain": "LS", "subscale": "spatial", "construct": "Spatial", "modeledOn": "MIDAS", "prompt": "I like drawing and building things.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-LS-04", "domain": "LS", "subscale": "musical", "construct": "Musical", "modeledOn": "MIDAS", "prompt": "I like singing and music.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-LS-05", "domain": "LS", "subscale": "bodily_kinesthetic", "construct": "Bodily-Kinesthetic", "modeledOn": "MIDAS", "prompt": "I like running, jumping and moving.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-LS-06", "domain": "LS", "subscale": "naturalist", "construct": "Naturalist", "modeledOn": "MIDAS", "prompt": "I like animals and plants.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+
+    {"id": "F-EF-01", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I can sit and finish a small task.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EF-02", "domain": "EF", "subscale": "working_memory", "construct": "Working memory", "modeledOn": "BRIEF-2", "prompt": "I remember what my teacher told me to do.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EF-03", "domain": "EF", "subscale": "divergent_thinking", "construct": "Divergent thinking", "modeledOn": "TTCT", "prompt": "I think of new ways to play with my toys.", "scale": "emoji3", "reverseScored": false, "parentProxy": false},
+    {"id": "F-EF-04", "domain": "EF", "subscale": "attention", "construct": "Attention", "modeledOn": "BRIEF-2", "prompt": "I get distracted very easily.", "scale": "emoji3", "reverseScored": true, "parentProxy": false},
+    {"id": "F-EF-05", "domain": "EF", "subscale": "inhibition", "construct": "Inhibition", "modeledOn": "BRIEF-2", "prompt": "My child can wait for their turn.", "scale": "emoji3", "reverseScored": false, "parentProxy": true},
+    {"id": "F-EF-06", "domain": "EF", "subscale": "cognitive_flexibility", "construct": "Cognitive flexibility", "modeledOn": "BRIEF-2", "prompt": "My child can switch calmly between activities.", "scale": "emoji3", "reverseScored": false, "parentProxy": true}
+  ]
+}
