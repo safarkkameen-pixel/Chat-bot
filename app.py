@@ -245,7 +245,105 @@ def contains_distress_signal(text: str) -> bool:
     return any(kw in lowered for kw in DISTRESS_KEYWORDS)
 
 
-def build_results_chat_prompt(class_grade: int, aure: dict, history: list, user_message: str) -> str:
+# =========================================================================
+# Syllabus RAG (Retrieval-Augmented Generation) — Neon PostgreSQL + pgvector
+# =========================================================================
+# Syllabus content lives in Neon, loaded ONLY by admin_ingest_syllabus.py.
+# Students never upload anything here; this just queries the database,
+# filtered to the student's own class grade.
+from db import get_similar_chunks
+
+
+# ---------- Personalization style, mapped from the existing AURE profile ----------
+STYLE_INSTRUCTIONS = {
+    "low_focus": "Keep the answer short and structured — use bullet points, not long paragraphs.",
+    "detailed": "Give a step-by-step, thorough explanation.",
+    "simple": "Use easy words and short sentences. Avoid jargon.",
+    "logical": "Use structured, logical reasoning with clear steps.",
+    "examples": "Include a real-life or simple concrete example.",
+}
+
+
+def determine_learning_styles(aure: dict) -> list[str]:
+    """Maps the student's scored profile onto the 5 requested explanation
+    styles. Styles can combine (e.g. a student can be both 'logical' and
+    'examples'). Falls back to 'simple' if nothing else clearly applies —
+    a safe, readable default rather than guessing."""
+    domains = aure.get("domains", {}) or {}
+
+    def band(domain_key, subscale_key):
+        d = domains.get(domain_key)
+        if not d:
+            return None
+        return (d.get("subscales", {}).get(subscale_key) or {}).get("band")
+
+    styles = []
+    if band("executive_function", "attention") == "emerging":
+        styles.append("low_focus")
+    if band("executive_function", "working_memory") == "strong":
+        styles.append("detailed")
+    if band("executive_function", "working_memory") == "emerging":
+        styles.append("simple")
+    if band("learning_style", "logical_mathematical") == "strong" or band("personality", "conscientiousness") == "strong":
+        styles.append("logical")
+    if any(band("learning_style", k) == "strong" for k in ("bodily_kinesthetic", "naturalist", "interpersonal")):
+        styles.append("examples")
+
+    if not styles:
+        styles.append("simple")
+    return list(dict.fromkeys(styles))  # dedupe, preserve order
+
+
+def style_instructions_text(styles: list[str]) -> str:
+    return " ".join(STYLE_INSTRUCTIONS[s] for s in styles if s in STYLE_INSTRUCTIONS)
+
+
+def build_unified_chat_prompt(class_grade: int, aure: dict, syllabus_context: list[str],
+                               history: list, user_message: str) -> str:
+    aure_json = json.dumps(aure, indent=2)
+    styles = determine_learning_styles(aure)
+    style_text = style_instructions_text(styles)
+
+    history_block = ""
+    if history:
+        lines = [f"{'Assistant' if role == 'assistant' else 'Student'}: {text}" for role, text in history]
+        history_block = "\nConversation so far:\n" + "\n".join(lines) + "\n"
+
+    syllabus_block = ""
+    if syllabus_context:
+        joined = "\n---\n".join(syllabus_context)
+        syllabus_block = f"""
+Relevant syllabus excerpts (Class {class_grade}):
+{joined}
+"""
+
+    return f"""You are a friendly, supportive tutor chatting with a Class {class_grade} student.
+
+Their learning profile (from a self-assessment): {aure_json}
+Personalize how you explain things using these style rules: {style_text}
+
+You can help with TWO different things — figure out which one the student's
+message is actually about, and answer only that one:
+
+1. Their quiz results — use the profile above as general context, in your own
+   words, not exact quotes.
+2. Their syllabus — ONLY if excerpts are provided below. For syllabus
+   questions you MUST answer strictly and only from those excerpts.
+   Do NOT use outside knowledge. Do NOT guess or fill in missing information.
+   If the excerpts don't clearly answer the question, reply with exactly:
+   "This topic is not clearly covered in your syllabus."
+{syllabus_block}
+If the student's message isn't about either their results or their syllabus,
+say so plainly rather than guessing.
+
+Answer format: start with a direct answer, then a short explanation, using
+bullet points where helpful. Tone: friendly, supportive, non-judgmental, like
+a good tutor. Keep it concise and age-appropriate.
+{history_block}
+Student's message: {user_message}"""
+
+
+
     aure_json = json.dumps(aure, indent=2)
     history_block = ""
     if history:
@@ -335,7 +433,8 @@ def results_chat_reply(model, class_grade: int, aure: dict, history: list, user_
                 "you trust right away. They care about you and want to help.")
 
     if model is not None:
-        prompt = build_results_chat_prompt(class_grade, aure, history, user_message)
+        syllabus_context = get_similar_chunks(genai, user_message, class_grade)
+        prompt = build_unified_chat_prompt(class_grade, aure, syllabus_context, history, user_message)
         try:
             resp = model.generate_content(prompt)
             return resp.text.strip()
@@ -345,6 +444,9 @@ def results_chat_reply(model, class_grade: int, aure: dict, history: list, user_
     else:
         print("[results_chat_reply] No Gemini model configured (missing API key), using local analysis.")
 
+    # No live Gemini connection: retrieval needs an embedding call, which
+    # needs the API, so we can't query the syllabus database here either.
+    # Results questions still work via the local rule-based fallback.
     return local_results_answer(aure, user_message)
 
 
@@ -374,6 +476,7 @@ def init_state():
     st.session_state.setdefault("student_id", str(uuid.uuid4()))
     st.session_state.setdefault("chat_log", [])
     st.session_state.setdefault("results_chat_log", [])
+
 
 
 init_state()
@@ -504,7 +607,8 @@ elif st.session_state.stage == "results":
 
     if not result["flags"]["low_confidence"]:
         st.divider()
-        st.subheader("Ask about your results")
+        st.subheader("Ask about your results or your syllabus")
+        st.caption("Your teacher has already loaded your class syllabus — just ask!")
 
         for i, (role, text) in enumerate(st.session_state.results_chat_log):
             st.chat_message(role).write(text)
