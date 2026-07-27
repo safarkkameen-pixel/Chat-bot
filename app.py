@@ -26,6 +26,92 @@ import google.generativeai as genai
 from dotenv import load_dotenv
 
 from scoring import score_band, build_aure_object
+import streamlit.components.v1 as components
+
+
+def _safe_js_string(text: str) -> str:
+    """Escape text so it can be safely embedded inside a JS string literal."""
+    return json.dumps(text)
+
+
+def tts_button(text: str, key: str, label: str = "🔊"):
+    """A small speaker button that reads `text` aloud using the browser's
+    free, built-in Web Speech API (speechSynthesis). No API key, no cost,
+    no server round-trip — works entirely client-side. Silently does nothing
+    on browsers without speech support."""
+    safe_text = _safe_js_string(text)
+    components.html(
+        f"""
+        <button id="tts-{key}" style="
+            background:none; border:1px solid rgba(127,127,127,0.3); border-radius:8px;
+            padding:4px 10px; cursor:pointer; font-size:14px;">
+            {label}
+        </button>
+        <script>
+        document.getElementById("tts-{key}").addEventListener("click", function() {{
+            if (!('speechSynthesis' in window)) {{ return; }}
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance({safe_text});
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        }});
+        </script>
+        """,
+        height=40,
+    )
+
+
+def voice_input_widget(key: str):
+    """Mic button that transcribes speech to text using the browser's free
+    Web Speech API. Streamlit HTML components can't send values straight back
+    to Python without extra build tooling, so this shows the transcribed text
+    with a 'Copy' button — paste it into the chat box below. Works in
+    Chrome/Edge; shows an unsupported message elsewhere (e.g. Firefox, iOS)."""
+    components.html(
+        f"""
+        <div>
+            <button id="mic-{key}" style="
+                background:none; border:1px solid rgba(127,127,127,0.3); border-radius:8px;
+                padding:4px 10px; cursor:pointer; font-size:14px;">
+                🎤 Speak your question
+            </button>
+            <div id="transcript-{key}" style="margin-top:8px; font-size:13px;"></div>
+        </div>
+        <script>
+        const btn = document.getElementById("mic-{key}");
+        const out = document.getElementById("transcript-{key}");
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {{
+            btn.addEventListener("click", function() {{
+                out.innerText = "Voice input isn't supported in this browser — try Chrome or Edge.";
+            }});
+        }} else {{
+            const recognition = new SpeechRecognition();
+            recognition.lang = "en-US";
+            recognition.interimResults = false;
+            btn.addEventListener("click", function() {{
+                out.innerText = "Listening...";
+                recognition.start();
+            }});
+            recognition.onresult = function(event) {{
+                const text = event.results[0][0].transcript;
+                out.innerHTML = '<b>Heard:</b> "' + text + '" ' +
+                    '<button id="copy-{key}" style="margin-left:6px; cursor:pointer;">Copy</button>' +
+                    '<div style="opacity:0.7; margin-top:4px;">Paste this into the chat box below.</div>';
+                document.getElementById("copy-{key}").addEventListener("click", function() {{
+                    navigator.clipboard.writeText(text);
+                }});
+            }};
+            recognition.onerror = function(event) {{
+                out.innerText = "Couldn't hear that — try again.";
+            }};
+        }}
+        </script>
+        """,
+        height=110,
+    )
+
+
 
 load_dotenv()
 
@@ -357,6 +443,7 @@ elif st.session_state.stage == "quiz":
             st.chat_message("assistant").write(transition)
 
         st.chat_message("assistant").write(item["prompt"])
+        tts_button(item["prompt"], key=f"quiz_{item['id']}")
 
         if item["scale"] == "forced_choice":
             c1, c2 = st.columns(2)
@@ -419,9 +506,12 @@ elif st.session_state.stage == "results":
         st.divider()
         st.subheader("Ask about your results")
 
-        for role, text in st.session_state.results_chat_log:
+        for i, (role, text) in enumerate(st.session_state.results_chat_log):
             st.chat_message(role).write(text)
+            if role == "assistant":
+                tts_button(text, key=f"reply_{i}")
 
+        voice_input_widget(key="results_chat_mic")
         user_question = st.chat_input("Ask a question about your results...")
         if user_question:
             history = list(st.session_state.results_chat_log)
