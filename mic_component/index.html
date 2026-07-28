@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  button {
+    background: none; border: 1px solid rgba(127,127,127,0.35); border-radius: 8px;
+    padding: 6px 14px; cursor: pointer; font-size: 14px;
+  }
+  button:hover { background: rgba(127,127,127,0.08); }
+  #status { font-size: 12px; margin-top: 4px; opacity: 0.75; }
+</style>
+</head>
+<body>
+  <button id="micBtn">🎤 Speak your question</button>
+  <div id="status"></div>
+
+<script>
+  // --- Minimal Streamlit component protocol (no npm package needed) ---
+  function sendToStreamlit(type, data) {
+    var payload = Object.assign({ isStreamlitMessage: true, type: type }, data);
+    window.parent.postMessage(payload, "*");
+  }
+  function setFrameHeight(height) {
+    sendToStreamlit("streamlit:setFrameHeight", { height: height });
+  }
+  function sendValue(value) {
+    sendToStreamlit("streamlit:setComponentValue", { value: value, dataType: "json" });
+  }
+
+  // --- Speech recognition (free, built into the browser) ---
+  var btn = document.getElementById("micBtn");
+  var status = document.getElementById("status");
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    btn.addEventListener("click", function () {
+      status.innerText = "Voice input isn't supported in this browser — try Chrome or Edge.";
+    });
+  } else {
+    var recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    btn.addEventListener("click", function () {
+      status.innerText = "Listening...";
+      recognition.start();
+    });
+
+    recognition.onresult = function (event) {
+      var text = event.results[0][0].transcript;
+      status.innerText = 'Heard: "' + text + '" — sent to the chat box below.';
+      sendValue(text);  // this is what makes auto-fill possible
+    };
+
+    recognition.onerror = function () {
+      status.innerText = "Couldn't hear that — try again.";
+    };
+  }
+
+  // Tell Streamlit this component is ready, and set a fixed height.
+  sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
+  setFrameHeight(70);
+</script>
+</body>
+</html>

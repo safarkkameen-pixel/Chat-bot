@@ -35,10 +35,10 @@ def _safe_js_string(text: str) -> str:
 
 
 def tts_button(text: str, key: str, label: str = "🔊"):
-    """A small speaker button that reads `text` aloud using the browser's
-    free, built-in Web Speech API (speechSynthesis). No API key, no cost,
-    no server round-trip — works entirely client-side. Silently does nothing
-    on browsers without speech support."""
+    """A small speaker button that reads `text` aloud, plus a stop button to
+    cancel it mid-playback. Uses the browser's free, built-in Web Speech API
+    (speechSynthesis). No API key, no cost, no server round-trip — works
+    entirely client-side. Silently does nothing on browsers without support."""
     safe_text = _safe_js_string(text)
     components.html(
         f"""
@@ -46,6 +46,11 @@ def tts_button(text: str, key: str, label: str = "🔊"):
             background:none; border:1px solid rgba(127,127,127,0.3); border-radius:8px;
             padding:4px 10px; cursor:pointer; font-size:14px;">
             {label}
+        </button>
+        <button id="tts-stop-{key}" style="
+            background:none; border:1px solid rgba(127,127,127,0.3); border-radius:8px;
+            padding:4px 10px; cursor:pointer; font-size:14px; margin-left:4px;">
+            ⏹
         </button>
         <script>
         document.getElementById("tts-{key}").addEventListener("click", function() {{
@@ -55,6 +60,10 @@ def tts_button(text: str, key: str, label: str = "🔊"):
             utter.rate = 0.95;
             window.speechSynthesis.speak(utter);
         }});
+        document.getElementById("tts-stop-{key}").addEventListener("click", function() {{
+            if (!('speechSynthesis' in window)) {{ return; }}
+            window.speechSynthesis.cancel();
+        }});
         </script>
         """,
         height=40,
@@ -62,55 +71,15 @@ def tts_button(text: str, key: str, label: str = "🔊"):
 
 
 def voice_input_widget(key: str):
-    """Mic button that transcribes speech to text using the browser's free
-    Web Speech API. Streamlit HTML components can't send values straight back
-    to Python without extra build tooling, so this shows the transcribed text
-    with a 'Copy' button — paste it into the chat box below. Works in
-    Chrome/Edge; shows an unsupported message elsewhere (e.g. Firefox, iOS)."""
-    components.html(
-        f"""
-        <div>
-            <button id="mic-{key}" style="
-                background:none; border:1px solid rgba(127,127,127,0.3); border-radius:8px;
-                padding:4px 10px; cursor:pointer; font-size:14px;">
-                🎤 Speak your question
-            </button>
-            <div id="transcript-{key}" style="margin-top:8px; font-size:13px;"></div>
-        </div>
-        <script>
-        const btn = document.getElementById("mic-{key}");
-        const out = document.getElementById("transcript-{key}");
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {{
-            btn.addEventListener("click", function() {{
-                out.innerText = "Voice input isn't supported in this browser — try Chrome or Edge.";
-            }});
-        }} else {{
-            const recognition = new SpeechRecognition();
-            recognition.lang = "en-US";
-            recognition.interimResults = false;
-            btn.addEventListener("click", function() {{
-                out.innerText = "Listening...";
-                recognition.start();
-            }});
-            recognition.onresult = function(event) {{
-                const text = event.results[0][0].transcript;
-                out.innerHTML = '<b>Heard:</b> "' + text + '" ' +
-                    '<button id="copy-{key}" style="margin-left:6px; cursor:pointer;">Copy</button>' +
-                    '<div style="opacity:0.7; margin-top:4px;">Paste this into the chat box below.</div>';
-                document.getElementById("copy-{key}").addEventListener("click", function() {{
-                    navigator.clipboard.writeText(text);
-                }});
-            }};
-            recognition.onerror = function(event) {{
-                out.innerText = "Couldn't hear that — try again.";
-            }};
-        }}
-        </script>
-        """,
-        height=110,
-    )
+    """Mic button that transcribes speech and returns the text directly to
+    Python — using a real two-way Streamlit component (mic_component/) so it
+    can auto-fill the chat box, instead of the old copy/paste workaround."""
+    return _mic_component(key=key, default=None)
 
+
+_mic_component = components.declare_component(
+    "mic_input", path=str(Path(__file__).parent / "mic_component")
+)
 
 
 load_dotenv()
@@ -476,6 +445,8 @@ def init_state():
     st.session_state.setdefault("student_id", str(uuid.uuid4()))
     st.session_state.setdefault("chat_log", [])
     st.session_state.setdefault("results_chat_log", [])
+    st.session_state.setdefault("chat_text_input", "")
+    st.session_state.setdefault("last_voice_transcript", None)
 
 
 
@@ -615,14 +586,32 @@ elif st.session_state.stage == "results":
             if role == "assistant":
                 tts_button(text, key=f"reply_{i}")
 
-        voice_input_widget(key="results_chat_mic")
-        user_question = st.chat_input("Ask a question about your results...")
-        if user_question:
-            history = list(st.session_state.results_chat_log)
-            st.session_state.results_chat_log.append(("user", user_question))
-            reply = results_chat_reply(model, st.session_state.class_grade, aure, history, user_question)
-            st.session_state.results_chat_log.append(("assistant", reply))
+        # Voice auto-fills the text box below; the student reviews/edits, then taps Send.
+        transcript = voice_input_widget(key="results_chat_mic")
+        if transcript and transcript != st.session_state.get("last_voice_transcript"):
+            st.session_state["chat_text_input"] = transcript
+            st.session_state["last_voice_transcript"] = transcript
             st.rerun()
+
+        def _send_chat_message():
+            question = st.session_state.get("chat_text_input", "").strip()
+            if not question:
+                return
+            history = list(st.session_state.results_chat_log)
+            st.session_state.results_chat_log.append(("user", question))
+            reply = results_chat_reply(model, st.session_state.class_grade, aure, history, question)
+            st.session_state.results_chat_log.append(("assistant", reply))
+            st.session_state["chat_text_input"] = ""
+            st.session_state["last_voice_transcript"] = None
+
+        col1, col2 = st.columns([6, 1])
+        with col1:
+            st.text_input(
+                "Your question", key="chat_text_input", label_visibility="collapsed",
+                placeholder="Ask a question about your results or syllabus...",
+            )
+        with col2:
+            st.button("Send", on_click=_send_chat_message, use_container_width=True)
 
     if st.button("Restart"):
         for k in list(st.session_state.keys()):
